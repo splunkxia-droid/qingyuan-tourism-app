@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理后台 · 清远旅游</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei",sans-serif;background:#F0F7F0;color:#1B4332;display:flex}
+.sidebar{width:240px;background:#1B4332;min-height:100vh;padding:24px 0;position:fixed}
+.sidebar h2{color:#fff;padding:0 24px 24px;border-bottom:1px solid #2D6A4F;font-size:20px}
+.sidebar a{display:block;color:#B7E4C7;padding:12px 24px;text-decoration:none;font-size:15px;transition:all 0.2s}
+.sidebar a:hover,.sidebar a.active{background:#2D6A4F;color:#fff}
+.main{margin-left:240px;flex:1;padding:32px;max-width:1100px}
+.main h1{font-size:28px;color:#2D6A4F;margin-bottom:24px}
+.card{background:#fff;border-radius:12px;padding:24px;margin-bottom:20px;box-shadow:0 2px 12px rgba(0,0,0,0.04)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #E0E0E0;font-size:14px}
+th{background:#F0F7F0;color:#2D6A4F;font-weight:bold}
+tr:hover{background:#FAFFFA}
+button{padding:6px 16px;border:none;border-radius:6px;cursor:pointer;font-size:13px;margin:2px}
+.btn-edit{background:#52B788;color:#fff}
+.btn-del{background:#E57373;color:#fff}
+.btn-save{background:#2D6A4F;color:#fff;padding:10px 24px;font-size:15px}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}
+.stat-box{background:#fff;border-radius:12px;padding:24px;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,0.04)}
+.stat-box .num{font-size:36px;font-weight:900;color:#2D6A4F}
+.stat-box .label{font-size:14px;color:#6B9080;margin-top:4px}
+.form-group{margin:12px 0}
+.form-group label{display:block;font-size:14px;font-weight:bold;margin-bottom:4px;color:#2D6A4F}
+.form-group input,.form-group textarea,.form-group select{width:100%;padding:8px 12px;border:1.5px solid #B7E4C7;border-radius:8px;font-size:14px;font-family:inherit}
+.toast{position:fixed;top:20px;right:20px;background:#2D6A4F;color:#fff;padding:12px 24px;border-radius:8px;z-index:999;display:none}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <h2>清远旅游管理</h2>
+  <a href="#" class="active" onclick="showPage('dashboard')">仪表盘</a>
+  <a href="#" onclick="showPage('attractions')">景点管理</a>
+  <a href="#" onclick="showPage('comments')">评论管理</a>
+  <a href="#" onclick="showPage('messages')">留言管理</a>
+</div>
+<div class="main" id="main-content"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '/api';
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2000);
+}
+
+async function fetchAPI(path, opts) {
+  const res = await fetch(path, opts);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+async function showPage(page) {
+  document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+  event.target.classList.add('active');
+  const main = document.getElementById('main-content');
+
+  if (page === 'dashboard') {
+    const s = await fetchAPI('/api/admin/stats');
+    main.innerHTML = `<h1>仪表盘</h1><div class="stats-grid">
+      <div class="stat-box"><div class="num">${s.attractions}</div><div class="label">景点数</div></div>
+      <div class="stat-box"><div class="num">${s.comments}</div><div class="label">评论数</div></div>
+      <div class="stat-box"><div class="num">${s.messages}</div><div class="label">未回复留言</div></div>
+      <div class="stat-box"><div class="num">${(s.page_views||0).toLocaleString()}</div><div class="label">页面浏览</div></div>
+    </div>`;
+  } else if (page === 'attractions') {
+    const list = await fetchAPI('/api/attractions');
+    main.innerHTML = `<h1>景点管理 (${list.length})</h1>
+      <div class="card"><table>
+        <tr><th>ID</th><th>名称</th><th>等级</th><th>分类</th><th>价格</th><th>操作</th></tr>
+        ${list.map(a => `<tr>
+          <td>${a.id}</td><td>${a.name}</td><td>${a.rating}</td><td>${a.category}</td><td>${a.price}</td>
+          <td><button class="btn-edit" onclick="editAttraction(${a.id})">编辑</button></td>
+        </tr>`).join('')}
+      </table></div>
+      <div class="card"><h3>编辑景点</h3>
+        <div class="form-group"><label>景点ID</label><input id="edit-id" placeholder="点击上方编辑按钮自动填充"></div>
+        <div class="form-group"><label>名称</label><input id="edit-name"></div>
+        <div class="form-group"><label>描述</label><textarea id="edit-desc" rows="3"></textarea></div>
+        <div class="form-group"><label>亮点（用|分隔）</label><input id="edit-highlights"></div>
+        <div class="form-group"><label>价格</label><input id="edit-price"></div>
+        <button class="btn-save" onclick="saveAttraction()">保存修改</button>
+      </div>`;
+  } else if (page === 'comments') {
+    const list = await fetchAPI('/api/attractions');
+    let allComments = [];
+    for (const a of list) {
+      const detail = await fetchAPI(`/api/attractions/${a.id}`);
+      (detail.comments || []).forEach(c => { c.attractionName = a.name; allComments.push(c); });
+    }
+    main.innerHTML = `<h1>评论管理 (${allComments.length})</h1><div class="card"><table>
+      <tr><th>ID</th><th>景点</th><th>作者</th><th>内容</th><th>时间</th><th>操作</th></tr>
+      ${allComments.map(c => `<tr>
+        <td>${c.id}</td><td>${c.attractionName}</td><td>${c.author}</td><td>${c.content}</td><td>${(c.created_at||'').slice(0,10)}</td>
+        <td><button class="btn-del" onclick="deleteComment(${c.id})">删除</button></td>
+      </tr>`).join('')}
+    </table></div>`;
+  } else if (page === 'messages') {
+    const msgs = await fetchAPI('/api/admin/messages');
+    main.innerHTML = `<h1>留言管理 (${msgs.length})</h1><div class="card"><table>
+      <tr><th>ID</th><th>姓名</th><th>邮箱</th><th>内容</th><th>时间</th><th>状态</th></tr>
+      ${msgs.map(m => `<tr>
+        <td>${m.id}</td><td>${m.name}</td><td>${m.email||'-'}</td><td>${m.message}</td><td>${(m.created_at||'').slice(0,10)}</td>
+        <td>${m.replied ? '已回复' : '未回复'}</td>
+      </tr>`).join('')}
+    </table></div>`;
+  }
+}
+
+async function editAttraction(id) {
+  const a = await fetchAPI(`/api/attractions/${id}`);
+  document.getElementById('edit-id').value = a.id;
+  document.getElementById('edit-name').value = a.name || '';
+  document.getElementById('edit-desc').value = a.description || '';
+  document.getElementById('edit-highlights').value = a.highlights || '';
+  document.getElementById('edit-price').value = a.price || '';
+}
+
+async function saveAttraction() {
+  const id = document.getElementById('edit-id').value;
+  if (!id) { toast('请先点击景点列表中的"编辑"按钮'); return; }
+  await fetch(`${API}/admin/attractions/${id}`, {
+    method: 'PUT',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      name: document.getElementById('edit-name').value,
+      description: document.getElementById('edit-desc').value,
+      highlights: document.getElementById('edit-highlights').value,
+      price: document.getElementById('edit-price').value,
+    })
+  });
+  toast('保存成功！');
+}
+
+async function deleteComment(id) {
+  if (!confirm('确定删除此评论？')) return;
+  await fetch(`${API}/admin/comments/${id}`, { method: 'DELETE' });
+  toast('已删除');
+  showPage('comments');
+}
+
+showPage('dashboard');
+</script>
+</body>
+</html>

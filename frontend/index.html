@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>清远旅游 · 珠三角后花园</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:#1B4332;background:#F8FBF8;line-height:1.8}
+.hero{background:linear-gradient(135deg,#1B4332,#2D6A4F 40%,#52B788);color:#fff;text-align:center;padding:120px 20px 100px;position:relative;overflow:hidden}
+.hero h1{font-size:56px;font-weight:900;letter-spacing:8px}
+.hero .sub{font-size:22px;color:#D4A84B;margin-top:12px;letter-spacing:4px}
+.hero .desc{font-size:16px;color:#B7E4C7;margin-top:16px}
+.stats{display:flex;justify-content:center;gap:24px;margin:-40px auto 0;max-width:1100px;padding:0 20px;flex-wrap:wrap}
+.stat-card{background:#fff;border-radius:16px;padding:28px 36px;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,0.06);min-width:180px;transition:transform 0.2s}
+.stat-card:hover{transform:translateY(-4px)}
+.stat-card .num{font-size:42px;font-weight:900;color:#2D6A4F}
+.stat-card .label{font-size:14px;color:#6B9080;margin-top:4px}
+nav{position:fixed;top:0;width:100%;background:rgba(27,67,50,0.95);backdrop-filter:blur(12px);z-index:100;padding:12px 20px;display:flex;gap:20px;justify-content:center;flex-wrap:wrap}
+nav a{color:#B7E4C7;text-decoration:none;font-size:15px;padding:6px 14px;border-radius:20px;transition:all 0.2s;cursor:pointer}
+nav a:hover,nav a.active{background:#52B788;color:#fff}
+section{max-width:1100px;margin:60px auto;padding:0 20px}
+.section-title{font-size:32px;color:#2D6A4F;margin-bottom:32px;padding-bottom:12px;border-bottom:3px solid #52B788;display:inline-block}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:24px}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 16px rgba(0,0,0,0.05);transition:transform 0.2s,box-shadow 0.2s;cursor:pointer}
+.card:hover{transform:translateY(-4px);box-shadow:0 8px 32px rgba(0,0,0,0.1)}
+.card-img{height:200px;display:flex;align-items:center;justify-content:center;font-size:72px;color:#fff}
+.card-body{padding:24px}
+.card-body h3{font-size:22px;margin-bottom:8px}
+.badge{display:inline-block;padding:2px 12px;border-radius:20px;font-size:12px;font-weight:bold;margin-right:8px}
+.badge-5a{background:#D4A84B;color:#fff}
+.badge-4a{background:#52B788;color:#fff}
+.loc{color:#6B9080;font-size:14px;margin:8px 0}
+.card-body ul{list-style:none;padding:0}
+.card-body ul li{padding:6px 0;font-size:15px;border-bottom:1px solid #F0F7F0}
+.card-body ul li::before{content:'● ';color:#52B788;font-size:10px}
+.price{display:inline-block;background:#F0F7F0;color:#2D6A4F;padding:4px 14px;border-radius:20px;font-size:13px;margin-top:12px}
+.route{background:#fff;border-radius:16px;padding:24px 32px;margin:16px 0;border-left:5px solid #2D6A4F;box-shadow:0 2px 12px rgba(0,0,0,0.04)}
+.route h3{font-size:20px;color:#2D6A4F}
+.route p{color:#6B9080;margin-top:4px}
+.route .tag{display:inline-block;padding:2px 14px;border-radius:20px;font-size:13px;margin-top:8px;color:#fff}
+.tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.tip{background:#F0F7F0;border-radius:12px;padding:20px;font-size:15px}
+footer{background:#1B4332;color:#B7E4C7;text-align:center;padding:60px 20px 40px;margin-top:80px}
+footer h2{color:#fff;font-size:28px}
+.filter-bar{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.filter-bar button{padding:8px 20px;border-radius:20px;border:1.5px solid #52B788;background:#fff;color:#2D6A4F;cursor:pointer;font-size:15px;transition:all 0.2s}
+.filter-bar button.active,.filter-bar button:hover{background:#52B788;color:#fff}
+.search-box{display:flex;gap:8px;margin-bottom:20px}
+.search-box input{flex:1;padding:10px 16px;border:2px solid #B7E4C7;border-radius:24px;font-size:16px;outline:none}
+.search-box input:focus{border-color:#2D6A4F}
+.search-box button{padding:10px 24px;background:#2D6A4F;color:#fff;border:none;border-radius:24px;cursor:pointer;font-size:16px}
+/* Modal */
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:200;justify-content:center;align-items:center;padding:20px}
+.modal.open{display:flex}
+.modal-content{background:#fff;border-radius:16px;max-width:700px;width:100%;max-height:80vh;overflow-y:auto;padding:32px;position:relative}
+.modal-close{position:absolute;top:16px;right:16px;font-size:28px;cursor:pointer;color:#6B9080;background:none;border:none}
+.modal-content h2{font-size:28px;color:#2D6A4F;margin-bottom:12px}
+.modal-content .info{margin:12px 0;color:#6B9080}
+.comment-form{margin-top:24px;padding-top:20px;border-top:1px solid #B7E4C7}
+.comment-form input,.comment-form textarea{width:100%;padding:10px;border:1.5px solid #B7E4C7;border-radius:8px;margin:6px 0;font-size:15px;font-family:inherit}
+.comment-form button{padding:10px 24px;background:#2D6A4F;color:#fff;border:none;border-radius:24px;cursor:pointer;margin-top:8px;font-size:15px}
+.comment-list{margin-top:16px}
+.comment-item{padding:12px;background:#F8FBF8;border-radius:8px;margin:8px 0}
+.comment-item .author{font-weight:bold;color:#2D6A4F}
+.comment-item .time{font-size:12px;color:#B7E4C7;margin-left:8px}
+#loading{text-align:center;padding:40px;color:#6B9080}
+#error{text-align:center;padding:40px;color:#C62828;display:none}
+@media(max-width:768px){.hero h1{font-size:36px;letter-spacing:4px}.stats{margin-top:20px}.stat-card{min-width:140px;padding:20px}.stat-card .num{font-size:32px}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav>
+  <a onclick="scrollToSection('top')">首页</a>
+  <a onclick="filterCategory('all')">全部景点</a>
+  <a onclick="scrollToSection('routes-section')">游玩路线</a>
+  <a onclick="scrollToSection('tips-section')">出行锦囊</a>
+</nav>
+
+<div id="top" class="hero">
+  <h1>清 远 旅 游</h1>
+  <p class="sub">珠三角后花园</p>
+  <p class="desc">中国漂流之乡 · 中国温泉之城 · 中国奇洞之乡</p>
+</div>
+
+<div class="stats" id="stats-bar">
+  <div class="stat-card"><div class="num" id="stat-views">-</div><div class="label">页面浏览</div></div>
+  <div class="stat-card"><div class="num" id="stat-attractions">-</div><div class="label">收录景点</div></div>
+  <div class="stat-card"><div class="num" id="stat-comments">-</div><div class="label">游客评论</div></div>
+  <div class="stat-card"><div class="num">1.9万</div><div class="label">平方公里</div></div>
+</div>
+
+<section id="attractions-section">
+  <h2 class="section-title">核心景点</h2>
+  <div class="search-box">
+    <input type="text" id="search-input" placeholder="搜索景点名称、地点...">
+    <button onclick="searchAttractions()">搜索</button>
+  </div>
+  <div class="filter-bar" id="filter-bar"></div>
+  <div id="loading">正在加载景点数据...</div>
+  <div id="error">加载失败，请检查后端服务是否启动</div>
+  <div class="grid" id="attractions-grid"></div>
+</section>
+
+<section id="routes-section">
+  <h2 class="section-title">游玩路线推荐</h2>
+  <div id="routes-list"></div>
+</section>
+
+<section id="tips-section">
+  <h2 class="section-title">出行锦囊</h2>
+  <div class="tips">
+    <div class="tip">📅 <b>最佳季节：</b>夏季漂流 5-9月 · 温泉 11-3月 · 溶洞全年</div>
+    <div class="tip">🚗 <b>交通：</b>景点分散，建议自驾或包车 · 高铁至清远站</div>
+    <div class="tip">🏨 <b>住宿：</b>古龙峡/温泉区周边民宿性价比高</div>
+    <div class="tip">⚠ <b>注意：</b>漂流备防水袋洞洞鞋 · 溶洞带薄外套 · 防晒防滑</div>
+  </div>
+</section>
+
+<footer>
+  <h2>欢迎来清远</h2>
+  <p>山水清远 · 岭南福地</p>
+  <p style="margin-top:12px">中国漂流之乡 · 中国温泉之城 · 中国奇洞之乡</p>
+</footer>
+
+<!-- Detail Modal -->
+<div class="modal" id="detail-modal">
+  <div class="modal-content" id="modal-content"></div>
+</div>
+
+<script>
+const API = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+  ? 'http://localhost:8000'
+  : '/api'; // proxy or same-origin
+
+let currentCategory = 'all';
+let attractions = [];
+
+async function fetchAPI(path) {
+  const base = API.endsWith('/api') ? API.replace('/api','') : API;
+  const url = path.startsWith('/api') ? base + path : API + path;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+}
+
+async function loadStats() {
+  try {
+    const s = await fetchAPI('/api/stats');
+    document.getElementById('stat-views').textContent = (s.page_views || 0).toLocaleString();
+    document.getElementById('stat-attractions').textContent = s.attraction_count || 0;
+    document.getElementById('stat-comments').textContent = s.comment_count || 0;
+  } catch(e) { console.error(e); }
+}
+
+async function loadCategories() {
+  try {
+    const cats = await fetchAPI('/api/categories');
+    const bar = document.getElementById('filter-bar');
+    bar.innerHTML = '<button class="active" onclick="filterCategory(\'all\')">全部</button>';
+    cats.forEach(c => {
+      bar.innerHTML += `<button onclick="filterCategory('${c}')">${c}</button>`;
+    });
+  } catch(e) { console.error(e); }
+}
+
+async function loadAttractions(category) {
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('error').style.display = 'none';
+  try {
+    const url = category && category !== 'all'
+      ? `/api/attractions?category=${encodeURIComponent(category)}`
+      : '/api/attractions';
+    attractions = await fetchAPI(url);
+    renderAttractions(attractions);
+    document.getElementById('loading').style.display = 'none';
+  } catch(e) {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('error').style.display = 'block';
+  }
+}
+
+function renderAttractions(list) {
+  const grid = document.getElementById('attractions-grid');
+  if (list.length === 0) {
+    grid.innerHTML = '<p style="text-align:center;padding:40px;color:#6B9080">暂无匹配景点</p>';
+    return;
+  }
+  grid.innerHTML = list.map(a => {
+    const badgeClass = a.rating === '5A' ? 'badge-5a' : 'badge-4a';
+    const highlights = (a.highlights || '').split('|').filter(h => h.trim());
+    const grads = (a.image_gradient || '#2D6A4F,#52B788').split(',');
+    const emoji = a.category === '温泉休闲' ? '♨' : a.category === '自然奇观' ? '🏔' : '📍';
+    return `
+      <div class="card" onclick="showDetail(${a.id})">
+        <div class="card-img" style="background:linear-gradient(135deg,${grads[0] || '#2D6A4F'},${grads[1] || '#52B788'});">${emoji}</div>
+        <div class="card-body">
+          <h3>${a.name} <span class="badge ${badgeClass}">${a.rating}</span></h3>
+          <p class="loc">${a.location}</p>
+          <ul>${highlights.slice(0, 3).map(h => `<li>${h.trim()}</li>`).join('')}</ul>
+          <span class="price">${a.price} · ${a.duration}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function showDetail(id) {
+  try {
+    const a = await fetchAPI(`/api/attractions/${id}`);
+    const highlights = (a.highlights || '').split('|').filter(h => h.trim());
+    const badgeClass = a.rating === '5A' ? 'badge-5a' : 'badge-4a';
+    const comments = a.comments || [];
+    document.getElementById('modal-content').innerHTML = `
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <h2>${a.name} <span class="badge ${badgeClass}">${a.rating}</span></h2>
+      <p class="info">${a.location} · ${a.price} · ${a.duration}</p>
+      <p>${a.description || ''}</p>
+      <ul style="margin-top:12px">${highlights.map(h => `<li>${h.trim()}</li>`).join('')}</ul>
+      <div class="comment-list">
+        <h4 style="margin-top:20px">游客评论 (${comments.length})</h4>
+        ${comments.map(c => `<div class="comment-item"><span class="author">${c.author || '匿名游客'}</span><span class="time">${(c.created_at||'').slice(0,10)}</span><p>${c.content}</p></div>`).join('')}
+      </div>
+      <div class="comment-form">
+        <h4>写评论</h4>
+        <input id="cmt-author" placeholder="你的昵称（选填）">
+        <textarea id="cmt-content" rows="3" placeholder="分享你的游玩体验..."></textarea>
+        <button onclick="submitComment(${a.id})">发表评论</button>
+      </div>`;
+    document.getElementById('detail-modal').classList.add('open');
+  } catch(e) { alert('加载详情失败'); }
+}
+
+function closeModal() {
+  document.getElementById('detail-modal').classList.remove('open');
+}
+
+async function submitComment(attractionId) {
+  const author = document.getElementById('cmt-author').value || '匿名游客';
+  const content = document.getElementById('cmt-content').value.trim();
+  if (!content) { alert('请输入评论内容'); return; }
+  try {
+    const base = API.endsWith('/api') ? API.replace('/api','') : API;
+    await fetch(base + '/api/comments', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({attraction_id: attractionId, author, content})
+    });
+    showDetail(attractionId);
+  } catch(e) { alert('评论提交失败'); }
+}
+
+async function loadRoutes() {
+  try {
+    const routes = await fetchAPI('/api/routes');
+    document.getElementById('routes-list').innerHTML = routes.map(r => `
+      <div class="route" style="border-left-color:${r.tag_color || '#2D6A4F'}">
+        <h3>${r.name}</h3><p>${r.description}</p>
+        <span class="tag" style="background:${r.tag_color || '#2D6A4F'}">${r.tag}</span>
+      </div>`).join('');
+  } catch(e) { console.error(e); }
+}
+
+function filterCategory(cat) {
+  currentCategory = cat;
+  document.querySelectorAll('.filter-bar button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.filter-bar button').forEach(b => {
+    if (b.textContent === cat || (cat === 'all' && b.textContent === '全部')) b.classList.add('active');
+  });
+  loadAttractions(cat === 'all' ? null : cat);
+}
+
+function searchAttractions() {
+  const q = document.getElementById('search-input').value.trim();
+  if (!q) { loadAttractions(currentCategory === 'all' ? null : currentCategory); return; }
+  document.getElementById('loading').style.display = 'block';
+  fetchAPI(`/api/attractions?search=${encodeURIComponent(q)}`).then(data => {
+    attractions = data;
+    renderAttractions(data);
+    document.getElementById('loading').style.display = 'none';
+  }).catch(() => {
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('error').style.display = 'block';
+  });
+}
+
+function scrollToSection(id) {
+  document.getElementById(id).scrollIntoView({behavior:'smooth'});
+}
+
+// Init
+loadStats();
+loadCategories();
+loadAttractions();
+loadRoutes();
+document.getElementById('search-input').addEventListener('keydown', e => { if(e.key==='Enter') searchAttractions(); });
+document.getElementById('detail-modal').addEventListener('click', e => { if(e.target===e.currentTarget) closeModal(); });
+</script>
+</body>
+</html>
